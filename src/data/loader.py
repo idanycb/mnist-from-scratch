@@ -7,19 +7,18 @@ import numpy as np
 import torch
 from torch.utils.data import Dataset
 
+script_dir = Path(__file__).resolve().parent
+dataset_path = Path(script_dir / "raw/")
+
 
 class MNISTDataset(Dataset):
     def __init__(self, image_file, label_file):
-        script_dir = Path(__file__).resolve().parent
-        dataset_path = Path(script_dir / "data/raw/")
-        verify_dataset(dataset_path)
-
-        self.X = load_images(dataset_path / image_file)
-        self.Y = load_labels(dataset_path / label_file)
+        self.X = load_images(image_file)
+        self.Y = load_labels(label_file, one_hot=False)
 
         # Convert to PyTorch Tensors
-        self.X = torch.tensor(self.X, torch.float32)
-        self.Y = torch.tensor(self.Y, torch.long)
+        self.X = torch.tensor(self.X, dtype=torch.float32)
+        self.Y = torch.tensor(self.Y, dtype=torch.long)
 
     def __len__(self):
         return len(self.Y)
@@ -28,7 +27,7 @@ class MNISTDataset(Dataset):
         return self.X[index], self.Y[index]
 
 
-def verify_dataset(dataset_path: Path):
+def verify_dataset():
     download_url = "https://storage.googleapis.com/cvdf-datasets/mnist/"
     required_files = [
         "t10k-images-idx3-ubyte.gz",
@@ -65,7 +64,7 @@ def verify_dataset(dataset_path: Path):
 
 
 def load_images(file_path: Path):
-    with gzip.open(file_path, "rb") as f:
+    with gzip.open(dataset_path / file_path, "rb") as f:
         header_data = f.read(16)  # First 16 bytes of MNIST is header data
 
         # The header is serialized in Big Endian and needs proper unpacking
@@ -84,15 +83,15 @@ def load_images(file_path: Path):
         return data
 
 
-def load_labels(file_path: Path):
-    with gzip.open(file_path, "rb") as f:
+def load_labels(file_path: Path, one_hot=True):
+    with gzip.open(dataset_path / file_path, "rb") as f:
         header_data = f.read(8)  # Only magic and num of items
         _, num_items = struct.unpack(">II", header_data)
 
         data = np.frombuffer(f.read(), np.uint8)
         data = data.reshape(num_items)
 
-        return one_hot_encoder(data, 10)
+        return one_hot_encoder(data, 10) if one_hot else data
 
 
 def one_hot_encoder(y, feature_size):
