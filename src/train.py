@@ -1,7 +1,7 @@
 import numpy as np
+
 from src.data.loader import load_images, load_labels, verify_dataset
 from src.models.mlp_numpy import NeuralNetwork
-from pathlib import Path
 
 
 def get_accuracy(predictions, Y_true):
@@ -14,14 +14,12 @@ def get_accuracy(predictions, Y_true):
 
 def train():
     # Load Data
-    script_dir = Path(__file__).resolve().parent
-    dataset_path = Path(script_dir / "data/raw/")
-    verify_dataset(dataset_path)
-    X_train = load_images(dataset_path / "train-images-idx3-ubyte.gz")
-    Y_train = load_labels(dataset_path / "train-labels-idx1-ubyte.gz")
+    verify_dataset()
+    X_train = load_images("train-images-idx3-ubyte.gz")
+    Y_train = load_labels("train-labels-idx1-ubyte.gz")
 
-    X_test = load_images(dataset_path / "t10k-images-idx3-ubyte.gz")
-    Y_test = load_labels(dataset_path / "t10k-labels-idx1-ubyte.gz")
+    X_test = load_images("t10k-images-idx3-ubyte.gz")
+    Y_test = load_labels("t10k-labels-idx1-ubyte.gz")
 
     # Setup
     input_size = 784
@@ -38,6 +36,7 @@ def train():
 
     model = NeuralNetwork(input_size, hidden_size, output_size)
 
+    print("----- Training Model -----")
     for epoch in range(max_epochs):
         # Shuffling data across epochs
         shuffled = model.rng.permutation(X_train.shape[0])
@@ -67,16 +66,14 @@ def train():
         else:
             trigger_times += 1
             print(
-                f"   > No improvement. Patience: {trigger_times}/{patience} | Train Acc: {train_acc*100:.2f}"
+                f"    > No improvement. Patience: {trigger_times}/{patience} | Train Acc: {train_acc*100:.2f}"
             )
 
             if trigger_times >= patience:
-                print("Early stopping triggered!")
+                print("    > Early stopping triggered!")
                 break
 
-    print(
-        f"Training finished. Best Test Accuracy: {best_accuracy*100:.2f}%. Total epochs: {epoch+1}"
-    )
+    print(f"\nFinal Test Accuracy: {best_accuracy*100:.2f}%. Total epochs: {epoch+1}")
 
 
 if __name__ == "__main__":
