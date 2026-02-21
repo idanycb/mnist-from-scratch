@@ -1,45 +1,39 @@
-**Numpy Results:**
+# MNIST From Scratch: NumPy vs. PyTorch
 
-```python
+**Project Goal:** Demystifying the "Black Box" of Deep Learning by building a Multi-Layer Perceptron (MLP) entirely from scratch using raw NumPy, and then refactoring it to PyTorch for production-grade performance.
+
+## 🚀 Implementations
+
+| Feature | `src/models/mlp_numpy.py` (NumPy) | `src/models/mlp_torch.py` (PyTorch) |
+| :--- | :--- | :--- |
+| **Core Logic** | Manual Matrix Math & Calculus | `torch.nn.Linear` & Autograd |
+| **Backprop** | Manual Chain Rule derivation | Automatic Differentiation |
+| **Optimization** | Stochastic Gradient Descent (SGD) | Adam Optimizer |
+| **Data Loading** | Custom Binary Parser (`struct`) | `torch.utils.data.DataLoader` |
+| **Performance** | ~97.97% Accuracy - 29 Epochs (CPU) | ~98.0%+ Accuracy - 11 Epochs (GPU) |
+
+## 🛠️ Quick Start
+
+### Prerequisites
+*   Python 3.x
+*   Virtual environment (recommended)
+  
+### 1.  Create and activate a virtual environment:
+```bash
+python -m venv .venv
+source .venv/bin/activate  # On Linux/macOS
+# .venv\Scripts\activate   # On Windows
+```
+
+### 2.1 The Barebones Mode (NumPy)
+Runs the raw math implementation with early stopping.
+```bash
 python -m src.train
------ Verifying dataset files -----
-Dataset not found.
+```
 
-Downloading files ...
-[1] t10k-images-idx3-ubyte.gz ✅
-[2] t10k-labels-idx1-ubyte.gz ✅
-[3] train-images-idx3-ubyte.gz ✅
-[4] train-labels-idx1-ubyte.gz ✅
+### 2.2 The Production Mode (PyTorch)
+Runs the GPU-accelerated version with early stopping.
 
-    > Saving model ... (Accuracy: 93.13 | Train Acc: 92.99)
-    > Saving model ... (Accuracy: 94.58 | Train Acc: 94.70)
-    > Saving model ... (Accuracy: 96.05 | Train Acc: 96.27)
-   > No improvement. Patience: 1/3 | Train Acc: 96.24
-    > Saving model ... (Accuracy: 96.78 | Train Acc: 97.47)
-    > Saving model ... (Accuracy: 96.80 | Train Acc: 97.58)
-    > Saving model ... (Accuracy: 97.35 | Train Acc: 98.08)
-    > Saving model ... (Accuracy: 97.37 | Train Acc: 98.06)
-   > No improvement. Patience: 1/3 | Train Acc: 98.33
-    > Saving model ... (Accuracy: 97.58 | Train Acc: 98.63)
-    > Saving model ... (Accuracy: 97.64 | Train Acc: 98.77)
-    > Saving model ... (Accuracy: 97.71 | Train Acc: 98.92)
-   > No improvement. Patience: 1/3 | Train Acc: 99.00
-   > No improvement. Patience: 2/3 | Train Acc: 99.11
-    > Saving model ... (Accuracy: 97.78 | Train Acc: 99.17)
-   > No improvement. Patience: 1/3 | Train Acc: 99.25
-   > No improvement. Patience: 2/3 | Train Acc: 99.17
-    > Saving model ... (Accuracy: 97.80 | Train Acc: 99.36)
-    > Saving model ... (Accuracy: 97.82 | Train Acc: 99.48)
-   > No improvement. Patience: 1/3 | Train Acc: 99.56
-    > Saving model ... (Accuracy: 97.83 | Train Acc: 99.58)
-    > Saving model ... (Accuracy: 97.84 | Train Acc: 99.60)
-   > No improvement. Patience: 1/3 | Train Acc: 99.66
-   > No improvement. Patience: 2/3 | Train Acc: 99.54
-    > Saving model ... (Accuracy: 97.94 | Train Acc: 99.72)
-    > Saving model ... (Accuracy: 97.97 | Train Acc: 99.72)
-   > No improvement. Patience: 1/3 | Train Acc: 99.81
-   > No improvement. Patience: 2/3 | Train Acc: 99.83
-   > No improvement. Patience: 3/3 | Train Acc: 99.82
-Early stopping triggered!
-Training finished. Best Test Accuracy: 97.97%. Total epochs: 29
+```bash
+python -m src.train_torch
 ```
