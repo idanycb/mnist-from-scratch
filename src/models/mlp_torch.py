@@ -1,4 +1,7 @@
+import torch
 import torch.nn as nn
+import random
+import numpy as np
 
 
 class NeuralNetwork(nn.Module):
@@ -16,6 +19,12 @@ class NeuralNetwork(nn.Module):
         # Using ReLU here
         self.activation = nn.ReLU()
 
+    def set_seed(seed=24):
+        random.seed(seed)
+        np.random.seed(seed)
+        torch.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+
     def forward(self, x):
         # Pass through Layer 1 ( x = w.x + b )
         x = self.fc1(x)
@@ -24,6 +33,7 @@ class NeuralNetwork(nn.Module):
         x = self.activation(x)
 
         # Pass through Layer 2
+        # Return raw logits because nn.CrossEntropyLoss includes the Softmax step internally for numerical stability
         final_output = self.fc2(x)
 
         return final_output
